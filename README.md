@@ -1,5 +1,7 @@
 # action-segmentation
 
+[![ci](https://github.com/mateus-aleixo/action-segmentation/actions/workflows/ci.yml/badge.svg)](https://github.com/mateus-aleixo/action-segmentation/actions/workflows/ci.yml)
+
 Temporal action segmentation labels every frame of a video with the action under way. MS-TCN
 (Abu Farha and Gall, CVPR 2019) does it from I3D features, which come from a video network
 that also takes optical flow. This repo keeps MS-TCN as published and gives it frozen DINOv2
@@ -52,6 +54,8 @@ MS-TCN is the official code, ported to Python 3 and checked on GTEA.
     python -I scripts/download_data.py data
     python -I scripts/extract_dinov2.py data vits14
     python -I scripts/train_grouped.py --data data/ms-tcn/data --exclude checks/excluded.txt --setting dinov2-vits14=data/features/dinov2-vits14
+
+The tests (`python -m pytest tests`) need neither a GPU nor the data.
 
 Frozen DINOv2 has been compared with I3D before: Bahrami et al. (2025) on EgoExoLearn across
 unseen camera views, and TWLV-I (2024) among video and image models on Breakfast.

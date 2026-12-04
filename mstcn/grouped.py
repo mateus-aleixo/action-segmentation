@@ -138,9 +138,11 @@ class FeatureSource:
         self.folders = list(dict.fromkeys(s[0] for s in self.settings))
 
     def load(self, vid):
-        """The stored arrays of one video, in pinned memory for a fast copy to the card."""
+        """The stored arrays of one video, in pinned memory for a fast copy to the card (without a
+        card there is nothing to pin)."""
         stem = vid.split(".")[0]
-        return {f: torch.from_numpy(np.load(f / (stem + ".npy"))).pin_memory() for f in self.folders}
+        raw = {f: torch.from_numpy(np.load(f / (stem + ".npy"))) for f in self.folders}
+        return {f: a.pin_memory() for f, a in raw.items()} if torch.cuda.is_available() else raw
 
     def frames(self, raw):
         return min(a.shape[1] for a in raw.values())

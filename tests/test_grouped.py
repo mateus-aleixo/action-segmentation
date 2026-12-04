@@ -3,9 +3,10 @@
 Three official models with different feature sizes are copied into one GroupedModel. Without
 dropout (eval mode) the outputs, the losses, the gradients and the weights after one Adam step must
 match the separate models to float precision. The batch order for a seed must match the official
-batch generator's, and the inputs built on the card must equal the CPU loader's.
+batch generator's, and the inputs built on the card must equal the CPU loader's. It runs on the CPU
+when there is no card.
 
-Usage: python -I tests/test_grouped.py
+Usage: python -m pytest tests, or python -I tests/test_grouped.py
 """
 import random
 import sys
@@ -47,7 +48,7 @@ def close(a, b, what, atol=1e-5, rtol=1e-4):
         raise AssertionError(f"{what}: max difference {(a - b).abs().max().item():.3g}")
 
 
-def main() -> None:
+def test_grouped_models_match_official() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.backends.cudnn.deterministic = True
     # Full fp32 for the comparison. With the default TF32 convolutions on this card, the grouped and
@@ -85,7 +86,11 @@ def main() -> None:
         optim.Adam(m.parameters(), lr=0.0005).step()
         after = grouped.official_state(g)
         for k, v in m.state_dict().items():
-            close(after[k], v, f"model {g} weight after Adam {k}", atol=1e-6, rtol=1e-4)
+            # Where a gradient is within ten times Adam's eps (1e-8) of zero, the first step,
+            # lr * g / (|g| + eps), turns rounding in g into a different step. On the CPU one weight
+            # in some tensors moved apart by up to 1.5e-5 there, with the gradients 1e-9 apart.
+            keep = grads[k].abs() >= 1e-7 if k in grads else torch.ones_like(v, dtype=torch.bool)
+            close(after[k][keep], v[keep], f"model {g} weight after Adam {k}", atol=1e-6, rtol=1e-4)
     print(f"outputs, losses, gradients and one Adam step match for {len(DIMS)} models on {device}")
 
     # initial weights: model g of a GroupedTrainer equals the official model drawn after manual_seed(seed)
@@ -127,7 +132,7 @@ def main() -> None:
             ref = make_loader(f, k)("v.txt")
             assert x.dtype == torch.float32 and np.array_equal(x[0].cpu().numpy(), ref), f"inputs for k={k}"
         source = FeatureSource([(folder, 0)])
-        raw = {folder: torch.from_numpy(np.load(folder / "w.npy")).pin_memory()}
+        raw = source.load("w.txt")
         assert np.array_equal(source.inputs(raw, 333, device)[0][0].cpu().numpy(), make_loader(folder, 0)("w.txt"))
         # centred inputs: the mean is summed in a different order on the card, so equal to float precision
         source = FeatureSource([(folder, 0, True), (folder, 4, True)])
@@ -138,4 +143,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    test_grouped_models_match_official()
