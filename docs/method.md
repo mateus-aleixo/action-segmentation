@@ -111,6 +111,13 @@ losses are cutting an orange (−38 points), squeezing it (−38) and stirring m
 
 ## Tables and figures
 
+The I3D features and the motion per frame come first:
+
+    python -I scripts/download_data.py --breakfast-i3d data/ms-tcn/data/breakfast/features
+    python -I scripts/frame_motion.py data
+
+Then the tables and figures:
+
     python -I scripts/results_table.py runs/breakfast i3d i3d-centred dinov2-vits14 dinov2-vits14-motion4 dinov2-vits14-centred dinov2-vitb14 dinov2-vitb14-centred --ref=i3d --ref=dinov2-vits14 --ref=dinov2-vitb14 --ref=i3d-centred
     python -I scripts/per_action.py data runs/breakfast i3d i3d-centred dinov2-vits14 dinov2-vits14-motion4 dinov2-vits14-centred dinov2-vitb14 dinov2-vitb14-centred
     python -I scripts/other_activity.py data runs/breakfast i3d i3d-centred dinov2-vits14 dinov2-vits14-motion4 dinov2-vits14-centred dinov2-vitb14 dinov2-vitb14-centred

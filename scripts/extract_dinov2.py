@@ -3,7 +3,7 @@
 For each MS-TCN label file (1,712), the video chosen by the rule in checks/README.md (stereo: ch0,
 otherwise ch1) is decoded frame by frame at its native 15 fps. Each frame is resized to 224 x 294
 pixels (the whole 320 x 240 view, 16 x 21 patches of 14 pixels; bilinear with antialiasing),
-normalised with the ImageNet mean and std, and passed through DINOv2 from the cached torch.hub copy;
+normalised with the ImageNet mean and std, and passed through DINOv2 from torch.hub;
 the class token is kept. The features are cut to the label count (frames after the last label are
 dropped) or padded by repeating the last frame, then saved as float16 arrays of shape (dim, frames),
 one .npy per label file, named like the label file. Each file is written under a temporary name and
@@ -105,8 +105,7 @@ def main() -> None:
     if sys.platform == "win32":  # keep Windows awake while this runs (ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
         import ctypes
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
-    hub = Path(torch.hub.get_dir()) / "facebookresearch_dinov2_main"
-    model = torch.hub.load(str(hub), f"dinov2_{arch}", source="local").to(device).eval()
+    model = torch.hub.load("facebookresearch/dinov2", f"dinov2_{arch}").to(device).eval()
 
     labels = sorted(gt.glob("*.txt"))[:limit]
     todo = [lab for lab in labels if not (out / f"{lab.stem}.npy").exists()]

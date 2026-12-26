@@ -53,12 +53,13 @@ MS-TCN is the official code, ported to Python 3 and checked on GTEA.
     uv pip install -r requirements.txt    # see its first lines for the torch index
     python -I scripts/download_data.py data
     python -I scripts/extract_dinov2.py data vits14
-    python -I scripts/train_grouped.py --data data/ms-tcn/data --exclude checks/excluded.txt --setting dinov2-vits14=data/features/dinov2-vits14
+    python -I scripts/train_grouped.py --data data/ms-tcn/data --exclude checks/excluded.txt --setting dinov2-vits14=data/features/dinov2-vits14 --out my-runs
 
-The tests (`python -m pytest tests`) need neither a GPU nor the data.
+`runs/` holds the published results, and the script skips a run that is already in its output
+folder, so train into another one. The tests (`python -m pytest tests`) need neither a GPU nor the data.
 
-Frozen DINOv2 has been compared with I3D before: Bahrami et al. (2025) on EgoExoLearn across
-unseen camera views, and TWLV-I (2024) among video and image models on Breakfast.
+Bahrami et al. (2025) compared frozen DINOv2 with I3D on EgoExoLearn across unseen camera
+views. TWLV-I (2024) compared video models and one image model, DFN, on Breakfast.
 
 MIT for the code; the MS-TCN port keeps its own licence
 ([mstcn/LICENSE-ms-tcn](mstcn/LICENSE-ms-tcn)). Breakfast's videos and features are not
